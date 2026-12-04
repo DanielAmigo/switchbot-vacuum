@@ -95,6 +95,7 @@ class SwitchBotS10ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_PASSWORD: self._password,
                         CONF_DEVICE_MAC: device_mac,
                         "device_type": device.get("device_type", DEVICE_TYPE_S10),
+                        CONF_PRODUCT_KEY: device.get("product_key", ""),
                     },
                 )
 

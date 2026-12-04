@@ -127,7 +127,7 @@ DEFAULT_MAP_ROOMS: dict[str, Any] = {
 class SwitchBotS10Coordinator(DataUpdateCoordinator):
     """Manage fetching data from SwitchBot Vacuum API."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry | None) -> None:
         """Initialize."""
         self.entry = entry
         self.access_token: str | None = None
@@ -139,9 +139,10 @@ class SwitchBotS10Coordinator(DataUpdateCoordinator):
         self._uuid: str = str(uuid.uuid4())
         self._token_expiry: float = 0
         self._map_png: bytes | None = None
-        self._map_rooms: dict[str, Any] = dict(entry.options.get("map_rooms", {}))
-        self._map_size: tuple[int, int] = tuple(entry.options.get("map_size", (0, 0)))
-        self._rooms: dict[str, str] = dict(entry.options.get("rooms", {}))  # ROOM_ID -> name
+        options = entry.options if entry is not None else {}
+        self._map_rooms: dict[str, Any] = dict(options.get("map_rooms", {}))
+        self._map_size: tuple[int, int] = tuple(options.get("map_size", (0, 0)))
+        self._rooms: dict[str, str] = dict(options.get("rooms", {}))  # ROOM_ID -> name
         self._last_room_refresh: float = 0
 
         # Initialize with default baseline rooms if not present
@@ -160,11 +161,11 @@ class SwitchBotS10Coordinator(DataUpdateCoordinator):
 
     def _is_k10(self) -> bool:
         """Return True if device is K10+."""
-        return self.entry.data.get("device_type") == DEVICE_TYPE_K10
+        return bool(self.entry and self.entry.data.get("device_type") == DEVICE_TYPE_K10)
 
     def _is_k10_pro(self) -> bool:
         """Return True if device is K10+."""
-        return self.entry.data.get("device_type") == DEVICE_TYPE_K10PRO
+        return bool(self.entry and self.entry.data.get("device_type") == DEVICE_TYPE_K10PRO)
 
     def _headers(self, auth: str | None = None) -> dict[str, str]:
         """Build common request headers."""
